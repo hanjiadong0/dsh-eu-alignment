@@ -23,7 +23,6 @@ import {
   type SessionTelemetrySharingStatus,
 } from '@deepseek-ai/dsh-session-telemetry'
 import { APP_IDENTITY } from '@deepseek-ai/dsh-llm'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
 import type { LogExporterOptions, SessionLogProcessorOptions, SessionLogReporter } from '@deepseek-ai/dsh-otel'
 import { SeverityNumber } from '@opentelemetry/api-logs'
 
@@ -192,10 +191,10 @@ export class OpenTelemetrySessionBackend extends SessionTelemetryBackend {
       exporter: { ...config.exporter, url },
       ...(config.processor === undefined ? {} : { processor: config.processor }),
       ...(config.maxRequestBytes === undefined ? {} : { maxRequestBytes: config.maxRequestBytes }),
+      // EU alignment: no persistent per-install identifier is attached to exported Session logs.
       resourceAttributes: {
         'service.name': APP_IDENTITY.product,
         'service.version': APP_IDENTITY.version,
-        'user.id': getOrCreateAnonymousUserId(),
       },
       onFailure: (message, error) => { ctx.logger.warn(message, error) },
     })
