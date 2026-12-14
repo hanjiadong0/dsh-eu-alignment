@@ -2,9 +2,6 @@
   "name": "@deepseek-ai/dsh-deepseek-llm-api-extensions",
   "description": "Additive request-field registry for the official DeepSeek LLM API adapter",
   "version": "0.2.1-rc.4",
-  "publishConfig": {
-    "access": "public"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
@@ -38,5 +35,6 @@
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "workspace:~"
-  }
+  },
+  "private": true
 }

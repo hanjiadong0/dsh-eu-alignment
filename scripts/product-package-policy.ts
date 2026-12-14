@@ -1,7 +1,8 @@
 /** Non-default package roles retained outside the experimental group. */
+import { EU_UNPUBLISHED_PACKAGES } from './eu-unpublished-packages.ts'
 
 /** Product role that does not require a default runtime mount. */
-export type ProductPackageCategory = 'optional' | 'sdk' | 'build' | 'test' | 'web-distribution' | 'declarations'
+export type ProductPackageCategory = 'optional' | 'sdk' | 'build' | 'test' | 'web-distribution' | 'declarations' | 'unpublished'
 
 /** One explicitly maintained package role and its reason. */
 export interface ProductPackagePolicy {
@@ -35,16 +36,19 @@ export const PRODUCT_PACKAGE_POLICY: Readonly<Record<string, ProductPackagePolic
   'packages/web/web-search-perplexity': { category: 'optional', reason: 'Alternative search provider requiring its own API credentials.' },
   'packages/context/tmux-context': { category: 'optional', reason: 'Context contribution requiring a tmux pane.' },
   'packages/fs/tool-str-replace-editor': { category: 'optional', reason: 'Explicit alternative to the default filesystem editing tools.' },
+  'packages/telemetry/otel': { category: 'optional', reason: 'EU alignment: telemetry export is off by default; an operator enables it with an own collector.' },
+  'packages/session/session-telemetry': { category: 'optional', reason: 'EU alignment: telemetry export is off by default; an operator enables it with an own collector.' },
+  'packages/session/session-telemetry-otel': { category: 'optional', reason: 'EU alignment: telemetry export is off by default; an operator enables it with an own collector.' },
+  'packages/host/product-telemetry-otel': { category: 'optional', reason: 'EU alignment: telemetry export is off by default; an operator enables it with an own collector.' },
   'packages/sdk/client': { category: 'sdk', reason: 'Published TypeScript embedding client runs in the consumer process.' },
   'packages/typert/generator': { category: 'build', reason: 'Build-time generation of type metadata.' },
   'packages/test-support/agent-loop-testkit': { category: 'test', reason: 'Published agent-loop test harness.' },
   'packages/test-support/client-runtime': { category: 'test', reason: 'Published browser plugin test harness.' },
   'packages/test-support/llm-mock-server': { category: 'test', reason: 'Published model-provider test server.' },
-  'packages/test-support/llm-replay': { category: 'test', reason: 'Published recorded-model replay harness.' },
   'packages/test-support/loader-smoke': { category: 'test', reason: 'Published plugin Loader smoke-test harness.' },
   'packages/test-support/remote-mock': { category: 'test', reason: 'Published typed Remote test proxies.' },
-  'packages/test-support/session-snapshot': { category: 'test', reason: 'Published Session snapshot replay harness.' },
   'packages/client/web': { category: 'web-distribution', reason: 'Browser boot kernel bundled into the Web distribution.' },
   'packages/client/ui-dockkit': { category: 'web-distribution', reason: 'Layout library bundled into the Web distribution.' },
   'packages/util/package-manifest': { category: 'declarations', reason: 'Shared package metadata declarations have no runtime mount.' },
+  ...Object.fromEntries(Object.entries(EU_UNPUBLISHED_PACKAGES).map(([dir, reason]) => [dir, { category: 'unpublished' as const, reason }])),
 }

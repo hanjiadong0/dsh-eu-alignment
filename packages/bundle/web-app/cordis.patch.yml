@@ -141,14 +141,6 @@
 
     # Configuration-surface reads and writes over Typert Remote. Each method
     # reports an actionable error when its settings-domain provider is absent.
-    - id: ui-settings-account
-      name: '@deepseek-ai/dsh-client-ui-settings-account'
-      disabled: true # EU alignment: no DeepSeek, upload or telemetry path
-
-    - id: account-controller
-      name: '@deepseek-ai/dsh-api-account-controller'
-      disabled: true # EU alignment: no DeepSeek, upload or telemetry path
-
     - id: settings-controller
       name: '@deepseek-ai/dsh-api-settings-controller'
 
@@ -427,10 +419,6 @@
     # plugin draft.
     - id: entry-customization
       name: '@deepseek-ai/dsh-client-ui-entry-customization'
-
-    - id: ui-settings-session-log
-      name: '@deepseek-ai/dsh-client-ui-settings-session-log'
-      disabled: true # EU alignment: no DeepSeek, upload or telemetry path
 
     # The Built-in plugins settings section: the navigation entry and the tab
     # row the inventory tab registers into. The official configuration pages

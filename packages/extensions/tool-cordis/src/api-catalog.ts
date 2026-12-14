@@ -1825,8 +1825,8 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
   },
   {
     key: 'productAnalytics',
-    summary: 'Authenticated event intake; disabled instances do not inspect identity or accept new events.',
-    description: 'Authenticated event intake; disabled instances do not inspect identity or accept new events.',
+    summary: 'Authenticated event intake; disabled instances accept no new events.',
+    description: 'Authenticated event intake; disabled instances accept no new events. Events carry no account identity (EU alignment).',
     methods: [
       {
         signature: '@Remote enabled(): boolean',
@@ -1842,7 +1842,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       },
       {
         signature: '@Remote async report(event: ProductEvent): Promise<void>',
-        description: 'Submit selected Desktop fields with cached static environment and fresh identity. The first intake waits for bounded environment queries; concurrent intakes share them. Missing identity is omitted; failed environment fields carry fixed reasons.',
+        description: 'Submit selected Desktop fields with cached static environment. The first intake waits for bounded environment queries; concurrent intakes share them. failed environment fields carry fixed reasons.',
         parameters: [{ name: 'event', description: 'typed product event without message contents or credentials.' }],
         returns: 'after local submission; no delivery or warehouse acknowledgement.',
       },

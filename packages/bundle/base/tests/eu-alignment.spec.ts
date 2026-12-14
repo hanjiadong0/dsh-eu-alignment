@@ -5,10 +5,11 @@
  * bundle names a DeepSeek or China host or a DeepSeek default model.
  */
 
-import { readdirSync, readFileSync } from 'node:fs'
+import { globSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { EU_UNPUBLISHED_PACKAGES } from '../../../../scripts/eu-unpublished-packages.ts'
 import * as yaml from 'js-yaml'
 import { entryListSchema } from '@deepseek-ai/cordis-plugin-include'
 
@@ -23,15 +24,11 @@ const rowsOf = (rel: string): Row[] => {
 
 export const PROTECTED: Record<string, string[]> = {
   'base/cordis.patch.yml': [
-    'deepseek-llm-api-extensions', 'session-log-deepseek', 'plugin-package-inventory-deepseek', 'deepseek-account',
-    'otel', 'session-telemetry-otel', 'llm-deepseek', 'llm-deepseek-account',
+    'otel', 'session-telemetry-otel',
   ],
   'web-app/cordis.patch.yml': [
-    'desktop-product-telemetry', 'product-analytics', 'ui-settings-account', 'account-controller',
-    'ui-settings-session-log',
+    'desktop-product-telemetry', 'product-analytics',
   ],
-  'sdk-minimal/cordis.patch.yml': ['deepseek-llm-api-extensions', 'session-log-deepseek', 'plugin-package-inventory-deepseek', 'llm-deepseek'],
-  'headless/cordis.patch.yml': ['deepseek-account'],
 }
 
 /** Packages removed from this distribution's source (EU alignment): row id and package name. */
@@ -39,7 +36,23 @@ export const REMOVED: Record<string, string> = {
   'web-search-deepseek': '@deepseek-ai/dsh-web-search-deepseek',
   'web-deepseek-api': '@deepseek-ai/dsh-web-deepseek-api',
   'ui-settings-web-search': '@deepseek-ai/dsh-client-ui-settings-web-search',
+  'deepseek-account': '@deepseek-ai/dsh-deepseek-account-platform',
+  'account-controller': '@deepseek-ai/dsh-api-account-controller',
+  'ui-settings-account': '@deepseek-ai/dsh-client-ui-settings-account',
+  'ui-settings-session-log': '@deepseek-ai/dsh-client-ui-settings-session-log',
 }
+
+/** DeepSeek service packages kept in the source as test adapters only: private, in no shipped bundle. */
+export const TEST_ONLY: Record<string, string> = {
+  'llm-deepseek': '@deepseek-ai/dsh-llm-deepseek-api-key',
+  'llm-deepseek-account': '@deepseek-ai/dsh-llm-deepseek-account',
+  'deepseek-llm-api-extensions': '@deepseek-ai/dsh-deepseek-llm-api-extensions',
+  'plugin-package-inventory-deepseek': '@deepseek-ai/dsh-plugin-package-inventory-deepseek',
+  'session-log-deepseek': '@deepseek-ai/dsh-session-log-deepseek',
+}
+
+/** A public package that names DeepSeek only as a model label (the model weights stay allowed on EU routes). */
+const PUBLIC_DEEPSEEK_NAMED = new Set(['@deepseek-ai/dsh-client-ui-deepseek-model-label-1017'])
 
 const BUNDLE_FILES = [
   'base/cordis.patch.yml', 'web-app/cordis.patch.yml', 'web-app/presets/cordis.patch.yml', 'headless/cordis.patch.yml',
@@ -64,13 +77,36 @@ describe('EU alignment of the shipped bundles', () => {
   it('no bundle row or bundle manifest names a removed package', () => {
     for (const file of BUNDLE_FILES) {
       const rows = rowsOf(file)
-      for (const [id, name] of Object.entries(REMOVED)) {
+      for (const [id, name] of Object.entries({ ...REMOVED, ...TEST_ONLY })) {
         expect(rows.find(row => row.id === id || row.name === name), `${file}: ${id}`).toBeUndefined()
       }
     }
     for (const dir of readdirSync(bundles, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
       const manifest = read(`${dir.name}/package.json`)
-      for (const name of Object.values(REMOVED)) expect(manifest, `${dir.name}/package.json: ${name}`).not.toContain(`"${name}"`)
+      for (const name of Object.values({ ...REMOVED, ...TEST_ONLY })) expect(manifest, `${dir.name}/package.json: ${name}`).not.toContain(`"${name}"`)
+    }
+  })
+
+  it('every DeepSeek service package is private, and no public package needs a private one at run time', () => {
+    const root = resolve(bundles, '../..')
+    type Manifest = { name?: string; private?: boolean } & Record<string, unknown>
+    const manifests = new Map<string, Manifest>()
+    for (const file of globSync(['packages/*/*/package.json', 'apps/*/package.json', 'native/*/packages/*/package.json'], { cwd: root })) {
+      const manifest = JSON.parse(readFileSync(resolve(root, file), 'utf8')) as Manifest
+      if (manifest.name !== undefined) manifests.set(manifest.name, manifest)
+    }
+    for (const name of Object.values(TEST_ONLY)) expect(manifests.get(name)?.private, `${name} is private`).toBe(true)
+    for (const dir of Object.keys(EU_UNPUBLISHED_PACKAGES)) {
+      expect((JSON.parse(readFileSync(resolve(root, dir, 'package.json'), 'utf8')) as Manifest).private, `${dir} is private`).toBe(true)
+    }
+    for (const [name, manifest] of manifests) {
+      if (manifest.private === true) continue
+      expect(/deepseek/.test(name.replace('@deepseek-ai/', '')) && !PUBLIC_DEEPSEEK_NAMED.has(name), `${name}: public DeepSeek service package`).toBe(false)
+      for (const section of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+        for (const dependency of Object.keys((manifest[section] ?? {}) as Record<string, string>)) {
+          expect(manifests.get(dependency)?.private === true, `${name} ${section} -> private ${dependency}`).toBe(false)
+        }
+      }
     }
   })
 

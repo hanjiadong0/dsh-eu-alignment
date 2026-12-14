@@ -10,6 +10,7 @@ import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
 import { bundlePatchPaths, composeEntries, loadOverlayPatches } from '../packages/boot/app-boot/src/index.ts'
 import type { DshBundleManifest } from '../packages/util/package-manifest/src/types.ts'
 import { assertNever } from '../packages/util/values/src/index.ts'
+import { EU_UNPUBLISHED_PACKAGES } from './eu-unpublished-packages.ts'
 import { isAgentPresetEntry, isCordisGroupEntry, loadCordisYaml } from './cordis-yaml.ts'
 import { PRODUCT_PACKAGE_POLICY, type ProductPackagePolicy } from './product-package-policy.ts'
 import { collectRuntimeLocalSourceSpecifiers, collectRuntimeSourceSpecifiers } from './verify-client-packages.ts'
@@ -239,7 +240,9 @@ export function verifyProductUse(
     }
     if (entry.reason.trim() === '') failures.push(`${path} (${pkg.name}): package policy requires a reason`)
     if (!validCategory(path, entry.category)) failures.push(`${path} (${pkg.name}): invalid policy category ${entry.category}`)
-    if (entry.category !== 'web-distribution' && defaults.packages.has(path)) {
+    // EU alignment: an unpublished adapter may still be reached by a private application (Desktop is built by
+    // electron-builder, not published); no public package may depend on it at run time (bundle EU alignment spec).
+    if (entry.category !== 'web-distribution' && entry.category !== 'unpublished' && defaults.packages.has(path)) {
       failures.push(`${path} (${pkg.name}): stale ${entry.category} policy; default runtime use requires removing this declaration`)
     }
     if (entry.category === 'web-distribution' && !defaults.packages.has(path)) {
@@ -261,6 +264,7 @@ function validCategory(path: string, category: ProductPackagePolicy['category'])
   switch (category) {
     case 'optional': return !path.startsWith('packages/test-support/')
     case 'test': return path.startsWith('packages/test-support/')
+    case 'unpublished': return path in EU_UNPUBLISHED_PACKAGES
     case 'sdk': return path === 'packages/sdk/client'
     case 'build': return path === 'packages/typert/generator'
     case 'web-distribution': return path === 'packages/client/web' || path === 'packages/client/ui-dockkit'

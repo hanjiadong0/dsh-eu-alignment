@@ -26,6 +26,7 @@ import {
   translationPairSourcePredicate,
 } from './translation-pairing.ts'
 import { TypeScriptProject } from './ts-project.ts'
+import { EU_UNPUBLISHED_PACKAGES } from './eu-unpublished-packages.ts'
 
 const root = resolve(import.meta.dirname, '..')
 type Pkg = PackageGraphNode
@@ -1508,6 +1509,8 @@ function renderEventRelations(pkgs: Pkg[], events: readonly EventEntry[]): strin
   // invisible here; their rows stay in the table for the declarations' sake.
   const undispatched = [...events]
     .filter(event => !event.source.startsWith('packages/client/'))
+    // EU alignment: unpublished test adapters keep their vocabulary; their product dispatchers were removed.
+    .filter(event => !Object.keys(EU_UNPUBLISHED_PACKAGES).some(dir => event.source.startsWith(`${dir}/`)))
     .filter(event => (relations.get(event.name)?.dispatchers.size ?? 0) === 0)
     .map(event => event.name)
     .sort()
