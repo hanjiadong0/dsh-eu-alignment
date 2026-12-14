@@ -57,3 +57,23 @@ pnpm exec vitest run packages/bundle packages/llm/llm-pi-ai packages/boot/plugin
 scripts/eu/egress-trap.sh 1500 node_modules/.bin/vitest run -c vitest.e2e.config.ts apps/cli/tests/profiles/headless/tests/keyless-smoke.e2e.ts
 scripts/eu/egress-trap.sh 120 bash scripts/eu/web-scenario.sh
 ```
+
+## Build under another npm scope (G7)
+
+`scripts/eu/build-renamed.sh <@scope> <work-dir> [commit]` builds one commit under another npm scope. The
+source tree keeps the upstream scope, so upstream syncs stay simple. The script copies the commit to a work
+folder, replaces the scope in every text file, installs with the frozen lockfile, builds, and packs each public
+package with a `SHA256SUMS` file.
+
+Result on this branch (scope `@eu-harness`, used as a test name only):
+
+| Check | Result |
+|---|---|
+| Install (frozen lockfile) and `build --scope artifacts` | 7 of 7 gates pass |
+| Public packages packed | 354 of 358 |
+| Not packed | 4 native add-ons (darwin-arm64, darwin-x64, linux-arm64, linux-x64): each needs a build on its platform; linux-x64 also needs `musl-gcc` for the static launcher |
+| Manifests that name the old scope | 0, except 3 that depend on `libreoffice-kit` 0.1.5, which comes from the npm registry under the old scope |
+| Other text with the old organization name | the `repository` field (the upstream source URL) and file paths derived from the scope in model-experience documents |
+
+Open: the final scope name and where the packages are hosted. GitHub Packages needs the scope to equal the
+account name.
