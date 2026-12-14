@@ -8,7 +8,9 @@ afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
 async function mount(config: Partial<Config> = {}) {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
-  await ctx.plugin(PluginRegistryProbe, PluginRegistryProbe.Config(config))
+  // These tests exercise the race between two registries; the EU default probes npm only (see the last test).
+  const registryProbeRegistries = [OFFICIAL_NPM_REGISTRY, NPMMIRROR_REGISTRY]
+  await ctx.plugin(PluginRegistryProbe, PluginRegistryProbe.Config({ registryProbeRegistries, ...config }))
   return { ctx, probe: ctx.pluginRegistryProbe }
 }
 
@@ -133,4 +135,8 @@ it.each([
   { registryProbeCacheTtlMs: -1 },
 ])('rejects invalid probe limits %j', (config) => {
   expect(() => PluginRegistryProbe.Config(config)).toThrow()
+})
+
+it('EU alignment: by default the probe asks npm\'s own registry only', () => {
+  expect(PluginRegistryProbe.Config({}).registryProbeRegistries).toEqual(['https://registry.npmjs.org/'])
 })

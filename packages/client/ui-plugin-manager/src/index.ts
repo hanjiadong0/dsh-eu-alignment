@@ -19,6 +19,8 @@ export interface Config {
   registryProbeTimeoutMs: number
   /** Lifetime of a winning registry or unavailable result. */
   registryProbeCacheTtlMs: number
+  /** Registries the probe compares. EU alignment: npm's own registry only, unless a deployment names more. */
+  registryProbeRegistries: string[]
 }
 
 /** Compares public registry responses on the Host; the Client owns the initial selection. */
@@ -27,6 +29,7 @@ export default class PluginRegistryProbe extends TypertRemoteService {
     registryProbeEnabled: z.boolean().default(true),
     registryProbeTimeoutMs: z.natural().min(1).max(MAX_TIMER_DELAY_MS).default(1500),
     registryProbeCacheTtlMs: z.natural().default(300000),
+    registryProbeRegistries: z.array(z.string().pattern(/^https:\/\/\S+\/$/)).min(1).default(['https://registry.npmjs.org/']),
   })
 
   private readonly lifetime = new AbortController()
@@ -42,7 +45,7 @@ export default class PluginRegistryProbe extends TypertRemoteService {
   }
 
   /**
-   * Race npm and npmmirror HTTPS ping responses through the Host's fetch proxy.
+   * Race the configured registries' HTTPS ping responses through the Host's fetch proxy (npm only by default).
    * Concurrent readers share a probe; a winner cancels and awaits the other request.
    * @returns the first registry with a successful response, or null when disabled or neither responds successfully; results are cached.
    * @throws rejects when the service has been unloaded.
@@ -59,7 +62,7 @@ export default class PluginRegistryProbe extends TypertRemoteService {
   private async probe(): Promise<string | null> {
     const finished = new AbortController()
     const signal = AbortSignal.any([this.lifetime.signal, finished.signal, AbortSignal.timeout(this.config.registryProbeTimeoutMs)])
-    const requests = ['https://registry.npmjs.org/-/ping', 'https://registry.npmmirror.com/-/ping'].map(async endpoint => ({
+    const requests = this.config.registryProbeRegistries.map(registry => new URL('-/ping', registry).href).map(async endpoint => ({
       registry: new URL('/', endpoint).href,
       response: await fetch(endpoint, { signal, redirect: 'error' }),
     }))

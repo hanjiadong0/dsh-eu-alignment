@@ -13,6 +13,10 @@ import { inspectRuntime, prepareRuntime, type Asset } from '../src/runtime.ts'
 import { Config } from '../src/config.ts'
 import * as Provider from '../src/index.ts'
 
+// EU alignment: the default origin list has no mirror in China; these tests keep two origins to test the fallback path.
+const O = { modelOrigins: ['https://huggingface.co', 'https://hf-mirror.com'] }
+
+
 const bytes = Buffer.from('pinned ONNX fixture')
 const asset = (name: string): Asset => ({ name, url: `https://huggingface.co/owner/model/resolve/revision/${name}`,
   bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') })
@@ -36,7 +40,7 @@ afterEach(async () => {
 })
 
 it('restores verified cached models on every provider activation without downloads or a worker', async () => {
-  const { root, fetcher } = await fixture(), config = Config({ dataRoot: root })
+  const { root, fetcher } = await fixture(), config = Config({ ...O, dataRoot: root })
   await prepareRuntime(new Context(), config, new AbortController().signal)
   fetcher.mockClear()
   const ctx = new Context()
@@ -60,7 +64,7 @@ it('restores verified cached models on every provider activation without downloa
 })
 
 it.each(['model', 'tokens', 'vad'] as const)('requires preparation for a missing or corrupted cached %s', async (file) => {
-  const { root, fetcher } = await fixture(), config = Config({ dataRoot: root }), signal = new AbortController().signal
+  const { root, fetcher } = await fixture(), config = Config({ ...O, dataRoot: root }), signal = new AbortController().signal
   const paths = await prepareRuntime(new Context(), config, signal)
   fetcher.mockClear()
   expect(await inspectRuntime(config, signal)).toEqual(paths)
@@ -77,7 +81,7 @@ it('inspects an empty cache without creating it and respects precision and offli
   expect(await inspectRuntime(Config({ dataRoot: missingRoot }), signal)).toBeUndefined()
   await expect(readFile(missingRoot)).rejects.toThrow()
   expect(fetcher).not.toHaveBeenCalled()
-  const config = Config({ dataRoot: root }), paths = await prepareRuntime(new Context(), config, signal)
+  const config = Config({ ...O, dataRoot: root }), paths = await prepareRuntime(new Context(), config, signal)
   expect(await inspectRuntime(Config(Object.assign({}, config, { precision: 'fp32' })), signal)).toBeUndefined()
   expect(await inspectRuntime(Config(Object.assign({}, config, { modelDirectory: join(root, 'models', 'sensevoice-onnx'), vadModelPath: paths.vad })), signal)).toEqual(paths)
 })
@@ -86,7 +90,7 @@ it('reports filesystem access errors instead of treating unreadable caches as ab
   const { root, fetcher } = await fixture()
   const failure = Object.assign(new Error('cache is not readable'), { code: 'EACCES' })
   vi.mocked(access).mockRejectedValueOnce(failure)
-  await expect(inspectRuntime(Config({ dataRoot: root }), new AbortController().signal)).rejects.toBe(failure)
+  await expect(inspectRuntime(Config({ ...O, dataRoot: root }), new AbortController().signal)).rejects.toBe(failure)
   expect(fetcher).not.toHaveBeenCalled()
 })
 async function fixture() {
@@ -99,7 +103,7 @@ it.each(['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-x64'])
   const { root, fetcher } = await fixture(), [platform, arch] = target.split('-')
   vi.stubGlobal('process', { ...process, platform, arch })
   const report = vi.fn<(state: SpeechPreparationState) => void>()
-  const config = Config({ dataRoot: root, modelOrigin: 'https://mirror.example' })
+  const config = Config({ ...O, dataRoot: root, modelOrigin: 'https://mirror.example' })
   const runtime = await prepareRuntime(new Context(), config, new AbortController().signal, report)
   expect(await readFile(runtime.model)).toEqual(bytes)
   expect(runtime.tokens).toContain('tokens.txt')
@@ -112,7 +116,7 @@ it.each(['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-x64'])
 })
 it('selects FP32 explicitly and skips downloads for existing model paths', async () => {
   const { root, fetcher } = await fixture()
-  const config = Config({ dataRoot: root, precision: 'fp32' })
+  const config = Config({ ...O, dataRoot: root, precision: 'fp32' })
   const runtime = await prepareRuntime(new Context(), config, new AbortController().signal)
   expect(runtime.model).toMatch(/model\.onnx$/)
   fetcher.mockClear()
@@ -126,20 +130,20 @@ it('selects FP32 explicitly and skips downloads for existing model paths', async
 })
 it('rejects unsupported platforms, invalid model paths and cancelled preparation', async () => {
   const { root } = await fixture()
-  const config = Config({ dataRoot: root })
+  const config = Config({ ...O, dataRoot: root })
   vi.stubGlobal('process', { ...process, platform: 'win32', arch: 'arm64' })
   await expect(prepareRuntime(new Context(), config, new AbortController().signal)).rejects.toThrow('unavailable')
   vi.unstubAllGlobals()
   await mkdir(join(root, 'models', 'sensevoice-onnx', 'model.int8.onnx'), { recursive: true })
   await expect(prepareRuntime(new Context(), config, new AbortController().signal)).rejects.toThrow()
   await writeFile(join(root, 'model.int8.onnx'), bytes); await writeFile(join(root, 'tokens.txt'), bytes)
-  await expect(prepareRuntime(new Context(), Config({ dataRoot: root, modelDirectory: root, vadModelPath: join(root, 'tokens.txt') }),
+  await expect(prepareRuntime(new Context(), Config({ ...O, dataRoot: root, modelDirectory: root, vadModelPath: join(root, 'tokens.txt') }),
     AbortSignal.abort(new Error('cancelled')))).rejects.toThrow('cancelled')
 })
 
 it('rejects cached files changed before the final verification stage', async () => {
   const { root } = await fixture()
-  await expect(prepareRuntime(new Context(), Config({ dataRoot: root }), new AbortController().signal, (state) => {
+  await expect(prepareRuntime(new Context(), Config({ ...O, dataRoot: root }), new AbortController().signal, (state) => {
     if (state.step === 'verify') writeFileSync(join(root, 'models', 'sensevoice-onnx', 'model.int8.onnx'), 'changed')
   })).rejects.toThrow('verification failed')
 })
@@ -148,7 +152,7 @@ it('downloads missing assets from the first responsive mirror and reuses verifie
   const { root, fetcher } = await fixture()
   fetcher.mockImplementation(async (url, init) => init?.method === 'HEAD'
     ? new Response(null, { status: url.startsWith('https://hf-mirror.com/') ? 200 : 503 }) : new Response(bytes))
-  const config = Config({ dataRoot: root })
+  const config = Config({ ...O, dataRoot: root })
   await prepareRuntime(new Context(), config, new AbortController().signal)
   const downloads = fetcher.mock.calls.filter(([, init]) => init?.method !== 'HEAD').map(([url]) => url)
   expect(downloads).toEqual(['model.int8.onnx', 'tokens.txt', 'silero_vad.onnx']
@@ -167,7 +171,7 @@ it.each(['http', 'network', 'integrity'] as const)('falls back after a %s failur
     if (reason === 'network') throw new TypeError('fetch failed')
     return reason === 'http' ? new Response('unavailable', { status: 503 }) : new Response('corrupt')
   })
-  const paths = await prepareRuntime(new Context(), Config({ dataRoot: root }), new AbortController().signal)
+  const paths = await prepareRuntime(new Context(), Config({ ...O, dataRoot: root }), new AbortController().signal)
   expect(await readFile(paths.model)).toEqual(bytes)
   const downloads = fetcher.mock.calls.filter(([, init]) => init?.method !== 'HEAD').map(([url]) => new URL(url).origin)
   expect(downloads).toEqual(['https://hf-mirror.com', 'https://huggingface.co',
@@ -177,7 +181,7 @@ it.each(['http', 'network', 'integrity'] as const)('falls back after a %s failur
 it.each(['EACCES', 'unclassified'])('does not switch sources for a local publication failure (%s)', async (code) => {
   const { root, fetcher } = await fixture()
   vi.mocked(rename).mockRejectedValueOnce(Object.assign(new Error('cannot publish'), { code }))
-  await expect(prepareRuntime(new Context(), Config({ dataRoot: root }), new AbortController().signal)).rejects.toMatchObject({
+  await expect(prepareRuntime(new Context(), Config({ ...O, dataRoot: root }), new AbortController().signal)).rejects.toMatchObject({
     download: { reason: code === 'EACCES' ? 'storage' : 'unknown' },
   })
   expect(fetcher.mock.calls.filter(([, init]) => init?.method !== 'HEAD')).toHaveLength(1)
@@ -189,15 +193,19 @@ it('does not switch sources after cancellation during a download', async () => {
     if (init?.method === 'HEAD') return new Response(null)
     abort.abort(reason); throw reason
   })
-  await expect(prepareRuntime(new Context(), Config({ dataRoot: root }), abort.signal)).rejects.toBe(reason)
+  await expect(prepareRuntime(new Context(), Config({ ...O, dataRoot: root }), abort.signal)).rejects.toBe(reason)
   expect(fetcher.mock.calls.filter(([, init]) => init?.method !== 'HEAD')).toHaveLength(1)
 })
 
 it('reports the final source when every download fails', async () => {
   const { root, fetcher } = await fixture()
   fetcher.mockResolvedValue(new Response(null, { status: 503 }))
-  await expect(prepareRuntime(new Context(), Config({ dataRoot: root }), new AbortController().signal)).rejects.toMatchObject({
+  await expect(prepareRuntime(new Context(), Config({ ...O, dataRoot: root }), new AbortController().signal)).rejects.toMatchObject({
     download: { source: 'https://hf-mirror.com', reason: 'http', status: 503 },
   })
   expect(fetcher.mock.calls.filter(([, init]) => init?.method !== 'HEAD')).toHaveLength(2)
+})
+
+it('EU alignment: by default the model comes from huggingface.co only', () => {
+  expect(Config({ dataRoot: '/tmp' }).modelOrigins).toEqual(['https://huggingface.co'])
 })

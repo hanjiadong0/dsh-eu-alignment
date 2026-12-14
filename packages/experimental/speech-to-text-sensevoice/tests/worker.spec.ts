@@ -12,6 +12,10 @@ import { SenseVoiceWorker } from '../src/recognizer.ts'
 import { inspectRuntime, prepareRuntime } from '../src/runtime.ts'
 import { SpeechDownloadError } from '../src/download-error.ts'
 
+// EU alignment: the default origin list has no mirror in China; these tests keep two origins to test the fallback path.
+const O = { modelOrigins: ['https://huggingface.co', 'https://hf-mirror.com'] }
+
+
 vi.mock('../src/runtime.ts', () => ({ inspectRuntime: vi.fn(), prepareRuntime: vi.fn() }))
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close(); vi.clearAllMocks() })
@@ -23,7 +27,7 @@ async function fixture(overrides: Partial<Config> = {}) {
   cleanup.push(async () => { await ctx.fiber.dispose() })
   await ctx.plugin(LocalSubprocess)
   const spawn = vi.spyOn(ctx.get('subprocess')!, 'spawn')
-  const config = Config({ dataRoot: root, idleTimeoutMs: 0, ...overrides })
+  const config = Config({ ...O, dataRoot: root, idleTimeoutMs: 0, ...overrides })
   vi.mocked(prepareRuntime).mockImplementation(async () => ({ tokens: root,
     worker: fileURLToPath(new URL('./worker.fixture.mjs', import.meta.url)), model: root, vad: root }))
   const worker = new SenseVoiceWorker(ctx, config)
