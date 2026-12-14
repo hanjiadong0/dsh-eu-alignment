@@ -47,3 +47,13 @@ Several public projects cut telemetry from the harness before this fork. Their r
 
 Experimental. The upstream project states that it is a developer preview without a security audit. This fork does not change
 that.
+
+## How to check (Linux)
+
+```sh
+pnpm install && pnpm run build --scope artifacts
+pnpm exec vitest run packages/bundle packages/llm/llm-pi-ai packages/boot/plugin-manager packages/feedback/command-feedback
+# Egress trap: fails on any connect()/sendto() that is not loopback, DNS included (needs strace).
+scripts/eu/egress-trap.sh 1500 node_modules/.bin/vitest run -c vitest.e2e.config.ts apps/cli/tests/profiles/headless/tests/keyless-smoke.e2e.ts
+scripts/eu/egress-trap.sh 120 bash scripts/eu/web-scenario.sh
+```
