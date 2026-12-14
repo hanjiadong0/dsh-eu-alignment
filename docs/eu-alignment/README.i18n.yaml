@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/eu-alignment/README.md
+/eu-alignment-fork-of-the-deepseek-harness:
+  en: 351725c4c9ebf4bd
+  zh: bde409fc14193a60
+/eu-alignment-fork-of-the-deepseek-harness/goal:
+  en: aad58ee9d00e04e0
+  zh: 5824f30cfc6ca9e3
+/eu-alignment-fork-of-the-deepseek-harness/base:
+  en: 23f0a25328bd7a53
+  zh: 0b58cf1b3147aec9
+/eu-alignment-fork-of-the-deepseek-harness/lessons-from-earlier-community-work:
+  en: 9de697bae8f51099
+  zh: 74155957cb40ed75
+/eu-alignment-fork-of-the-deepseek-harness/status:
+  en: 5410ec22bf581390
+  zh: 3d905552c1b2efe4
+/eu-alignment-fork-of-the-deepseek-harness/how-to-check-linux:
+  en: 1ffac954f91a7544
+  zh: 564528d77ae73455
+/eu-alignment-fork-of-the-deepseek-harness/plugin-load-check:
+  en: a2d4110d7f44f7fb
+  zh: 72bec60800c36d70
+/eu-alignment-fork-of-the-deepseek-harness/build-under-another-npm-scope:
+  en: 9bbcdd44f317d956
+  zh: dc9e3330c1389c7f
