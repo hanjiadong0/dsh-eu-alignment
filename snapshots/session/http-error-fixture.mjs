@@ -1,5 +1,5 @@
 /** Deterministic authentication failure for the search endpoint guidance snapshot. */
-import { applyLoopbackServerEffect } from '../loopback-fixture-server.mjs'
+import { applyLoopbackServerEffect } from './loopback-fixture-server.mjs'
 
 /** Model-visible endpoint retained by the recorded session. */
 const RECORDED_ENDPOINT = 'http://127.0.0.1:43118/anthropic/v1/messages'

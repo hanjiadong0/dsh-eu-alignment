@@ -285,7 +285,6 @@
     - id: ui-sidebar-right
       name: '@deepseek-ai/dsh-client-ui-sidebar-right'
 
-
     - id: office-to-pdf
       name: '@deepseek-ai/dsh-office-to-pdf'
 
@@ -358,7 +357,6 @@
     # snapshots; the changed-files card above renders its events.
     - id: workspace-changes
       name: '@deepseek-ai/dsh-workspace-changes'
-
 
     - id: ui-workspace
       name: '@deepseek-ai/dsh-client-ui-workspace'
@@ -451,9 +449,6 @@
 
     - id: ui-settings-subagent
       name: '@deepseek-ai/dsh-client-ui-settings-subagent'
-
-    - id: ui-settings-web-search
-      name: '@deepseek-ai/dsh-client-ui-settings-web-search'
 
     # Plan control: the composer plan seat over the plan projection + /plan channel.
     - id: ui-plan

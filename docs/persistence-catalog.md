@@ -1296,11 +1296,11 @@ Source: [`packages/core/session/src/types.ts:310`](../packages/core/session/src/
 #### `web/deepseek-search-llm-request` — log-only
 
 ```ts persistence-catalog
-/** Secret-free auxiliary DeepSeek search request recorded before dispatch. */
+/** Secret-free auxiliary DeepSeek search request recorded before dispatch (retired writer). */
 'web/deepseek-search-llm-request': DeepSeekSearchLlmRequest
 ```
 
-Source: [`packages/web/web-search-deepseek/src/provider.ts:89`](../packages/web/web-search-deepseek/src/provider.ts)
+Source: [`packages/core/session/src/retired-events.ts:45`](../packages/core/session/src/retired-events.ts)
 
 ### `working-directory/*`
 
@@ -3351,13 +3351,13 @@ Sources: [`packages/subagent/subagent/src/descriptor.ts:72`](../packages/subagen
 
 <a id="persistence-type-deepseeksearchllmrequest"></a>
 
-<a id="persistence-type-packageswebweb-search-deepseeksrcprovidertsdeepseeksearchllmrequest"></a>
+<a id="persistence-type-packagescoresessionsrcretired-eventstsdeepseeksearchllmrequest"></a>
 
 ### `DeepSeekSearchLlmRequest`
 
 SHA-256: `abd6ca62a5ab166553848324a23fef90eed7f59c8021bd63e7ea5bc6fd666b0c`
 
-Sources: [`packages/web/web-search-deepseek/src/provider.ts:55`](../packages/web/web-search-deepseek/src/provider.ts)
+Sources: [`packages/core/session/src/retired-events.ts:13`](../packages/core/session/src/retired-events.ts)
 
 | Property | Presence | Type |
 |---|---|---|
@@ -5059,7 +5059,7 @@ One of:
 
 SHA-256: `4e887768586528565381dadbddee6cef555874148089f4579e0b4b1ad096fc9c`
 
-Sources: [`packages/llm/llm/src/types.ts:62`](../packages/llm/llm/src/types.ts) · [`packages/web/web-search-deepseek/src/provider.ts:66`](../packages/web/web-search-deepseek/src/provider.ts)
+Sources: [`packages/core/session/src/retired-events.ts:24`](../packages/core/session/src/retired-events.ts) · [`packages/llm/llm/src/types.ts:62`](../packages/llm/llm/src/types.ts)
 
 | Property | Presence | Type |
 |---|---|---|
@@ -7691,7 +7691,7 @@ Sources: [`packages/session/working-directory/src/index.ts:29`](../packages/sess
 
 SHA-256: `9c001ecb5e1d3c3894410db2a1e383842e5f8454fb52182338686158abc1b3ee`
 
-Sources: [`packages/web/web-search-deepseek/src/provider.ts:61`](../packages/web/web-search-deepseek/src/provider.ts)
+Sources: [`packages/core/session/src/retired-events.ts:19`](../packages/core/session/src/retired-events.ts)
 
 | Property | Presence | Type |
 |---|---|---|
@@ -7815,7 +7815,7 @@ Sources: [`packages/core/session/src/types.ts:298`](../packages/core/session/src
 
 SHA-256: `9a2a9029f8d7ede05336980d8342737557f487b913bfd28853d0ab5214600ab5`
 
-Sources: [`packages/web/web-search-deepseek/src/provider.ts:64`](../packages/web/web-search-deepseek/src/provider.ts)
+Sources: [`packages/core/session/src/retired-events.ts:22`](../packages/core/session/src/retired-events.ts)
 
 | Property | Presence | Type |
 |---|---|---|
@@ -8218,7 +8218,7 @@ SHA-256: `97e0162f983c27456ec71269fb4976b1851588b8c1aeac5d071d43e11f95e03c`
 
 SHA-256: `37ff65426bcf130f045d3a59ef2a4648eb170cd30280cbd024108a2e9b4401d1`
 
-Sources: [`packages/web/web-search-deepseek/src/provider.ts:82`](../packages/web/web-search-deepseek/src/provider.ts)
+Sources: [`packages/core/session/src/retired-events.ts:38`](../packages/core/session/src/retired-events.ts)
 
 | Property | Presence | Type |
 |---|---|---|
@@ -9077,7 +9077,7 @@ SHA-256: `0c556c9b9f2a96238a6b9bbb99e748206cbff2ed6203041c9571f04ae5802f52`
 
 SHA-256: `2d11ca7b0d4493e244b74eba093227866b33249841e59a1e9bf56afed38604c3`
 
-Sources: [`packages/web/web-search-deepseek/src/provider.ts:71`](../packages/web/web-search-deepseek/src/provider.ts)
+Sources: [`packages/core/session/src/retired-events.ts:29`](../packages/core/session/src/retired-events.ts)
 
 | Property | Presence | Type |
 |---|---|---|

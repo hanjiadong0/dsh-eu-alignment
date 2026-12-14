@@ -1,10 +1,11 @@
 /**
  * EU alignment: the shipped bundles configure no DeepSeek, upload or telemetry path.
  * The test fails when a protected row is missing (a renamed row would silently escape a `disabled` patch),
- * when it is switched back on, or when a bundle names a DeepSeek or China host or a DeepSeek default model.
+ * when it is switched back on, when a removed package comes back into a bundle row or manifest, or when a
+ * bundle names a DeepSeek or China host or a DeepSeek default model.
  */
 
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -23,7 +24,7 @@ const rowsOf = (rel: string): Row[] => {
 export const PROTECTED: Record<string, string[]> = {
   'base/cordis.patch.yml': [
     'deepseek-llm-api-extensions', 'session-log-deepseek', 'plugin-package-inventory-deepseek', 'deepseek-account',
-    'otel', 'session-telemetry-otel', 'web-search-deepseek', 'web-deepseek-api', 'llm-deepseek', 'llm-deepseek-account',
+    'otel', 'session-telemetry-otel', 'llm-deepseek', 'llm-deepseek-account',
   ],
   'web-app/cordis.patch.yml': [
     'desktop-product-telemetry', 'product-analytics', 'ui-settings-account', 'account-controller',
@@ -31,6 +32,13 @@ export const PROTECTED: Record<string, string[]> = {
   ],
   'sdk-minimal/cordis.patch.yml': ['deepseek-llm-api-extensions', 'session-log-deepseek', 'plugin-package-inventory-deepseek', 'llm-deepseek'],
   'headless/cordis.patch.yml': ['deepseek-account'],
+}
+
+/** Packages removed from this distribution's source (EU alignment): row id and package name. */
+export const REMOVED: Record<string, string> = {
+  'web-search-deepseek': '@deepseek-ai/dsh-web-search-deepseek',
+  'web-deepseek-api': '@deepseek-ai/dsh-web-deepseek-api',
+  'ui-settings-web-search': '@deepseek-ai/dsh-client-ui-settings-web-search',
 }
 
 const BUNDLE_FILES = [
@@ -52,6 +60,19 @@ describe('EU alignment of the shipped bundles', () => {
       }
     })
   }
+
+  it('no bundle row or bundle manifest names a removed package', () => {
+    for (const file of BUNDLE_FILES) {
+      const rows = rowsOf(file)
+      for (const [id, name] of Object.entries(REMOVED)) {
+        expect(rows.find(row => row.id === id || row.name === name), `${file}: ${id}`).toBeUndefined()
+      }
+    }
+    for (const dir of readdirSync(bundles, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
+      const manifest = read(`${dir.name}/package.json`)
+      for (const name of Object.values(REMOVED)) expect(manifest, `${dir.name}/package.json: ${name}`).not.toContain(`"${name}"`)
+    }
+  })
 
   it('no bundle names a DeepSeek or China host, or the DeepSeek API route as a default (comments excluded)', () => {
     for (const file of BUNDLE_FILES) {
