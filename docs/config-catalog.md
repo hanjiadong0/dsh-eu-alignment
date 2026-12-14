@@ -547,6 +547,8 @@ export interface Config {
   registryProbeTimeoutMs: number
   /** Lifetime of a winning registry or unavailable result. */
   registryProbeCacheTtlMs: number
+  /** Registries the probe compares. EU alignment: npm's own registry only, unless a deployment names more. */
+  registryProbeRegistries: string[]
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-ui-plugin-manager -->
