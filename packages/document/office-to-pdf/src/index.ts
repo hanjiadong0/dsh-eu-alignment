@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { extname, isAbsolute, join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
-import { createConverter, type Converter, type ConverterOptions } from '@deepseek-ai/libreoffice-kit'
+import type { Converter, ConverterOptions } from '@deepseek-ai/libreoffice-kit'
 import z from '@deepseek-ai/schemastery'
 import type { WorkspaceFileScope, WorkspaceFileStat } from '@deepseek-ai/dsh-api-workspace-files'
 import type {} from '@deepseek-ai/dsh-fs'
@@ -17,6 +17,34 @@ import { readPdf } from './output.ts'
 import { ConversionQueue } from './queue.ts'
 
 export * from './errors.ts'
+
+/**
+ * Whether an import failed because the optional kit package is not installed.
+ * @param error - the rejected import.
+ * @returns true for a missing-module error.
+ */
+function missingModule(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'ERR_MODULE_NOT_FOUND'
+}
+
+/** One shared load of the optional kit module; a failed load is retried by the next converter. */
+let kitModule: Promise<typeof import('@deepseek-ai/libreoffice-kit')> | undefined
+
+/**
+ * Load the prebuilt LibreOffice kit. EU alignment: the kit is an optional peer, so a deployment can omit it; conversion
+ * then reports `unavailable` instead of failing at module load.
+ * @param options - converter options for the kit.
+ * @returns a new converter.
+ */
+async function createKitConverter(options: ConverterOptions): Promise<Converter> {
+  kitModule ??= import('@deepseek-ai/libreoffice-kit').catch((cause: unknown) => {
+    kitModule = undefined
+    if (missingModule(cause)) throw new OfficeToPdfError('unavailable', 'Office conversion needs the optional @deepseek-ai/libreoffice-kit package.', { cause })
+    throw cause
+  })
+  const kit = await kitModule
+  return kit.createConverter(options)
+}
 export * from './identity.ts'
 export * from './types.ts'
 
@@ -238,7 +266,7 @@ export class OfficeToPdf extends TypertRemoteService {
     let directory: string | undefined
     try {
       if (slot.converter === undefined) {
-        slot.converter = createConverter(this.options).catch((error: unknown) => {
+        slot.converter = createKitConverter(this.options).catch((error: unknown) => {
           delete slot.converter
           throw error
         })

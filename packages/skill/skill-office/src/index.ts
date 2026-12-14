@@ -52,7 +52,11 @@ function officeRuntime(config: Config): string {
   const node = config.node ?? process.execPath
   let cli = config.cli
   if (cli === undefined) {
-    const manifestPath = fileURLToPath(import.meta.resolve('@deepseek-ai/libreoffice-kit/package.json'))
+    // EU alignment: the prebuilt kit is an optional peer; without it the skills state that the kit is not installed.
+    let manifestPath: string
+    try { manifestPath = fileURLToPath(import.meta.resolve('@deepseek-ai/libreoffice-kit/package.json')) } catch {
+      return '\n\nLibreOffice Kit is not installed in this deployment.'
+    }
     cli = join(dirname(manifestPath), 'lib', 'cli.js')
   }
   for (const path of [node, cli]) {
