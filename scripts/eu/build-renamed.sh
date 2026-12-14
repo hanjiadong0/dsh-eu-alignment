@@ -3,11 +3,14 @@
 # The source keeps the upstream scope, so upstream syncs stay simple. This script copies one commit to a work
 # folder, replaces the scope in every text file there, installs, builds, checks and packs every public package.
 #
-# Usage: scripts/eu/build-renamed.sh <@new-scope> <work-dir> [commit]
+# Usage: scripts/eu/build-renamed.sh [<@new-scope>] <work-dir> [commit]   (default scope: scripts/eu/scope.env)
 # Output: <work-dir>/packs/*.tgz and <work-dir>/packs/SHA256SUMS. Exit 1 when a packed manifest still names
 # the old scope.
 set -euo pipefail
-scope=${1:?new scope, for example @example-scope}; work=${2:?work folder}; rev=${3:-HEAD}
+here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=scope.env
+. "$here/scope.env"
+scope=${1:-$EU_SCOPE}; work=${2:?work folder}; rev=${3:-HEAD}
 old=@deepseek-ai
 [[ $scope =~ ^@[a-z0-9][a-z0-9._-]*$ ]] || { echo "build-renamed: bad scope $scope" >&2; exit 2; }
 src=$(git rev-parse --show-toplevel)
