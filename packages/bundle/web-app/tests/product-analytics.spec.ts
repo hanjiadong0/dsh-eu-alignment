@@ -41,8 +41,9 @@ it.each(['desktop', 'web'])('limits collection and its shutdown to the Desktop l
   await ctx.loader.root.update(entries)
   await ctx.loader.await()
   const entry = ctx.loader.resolve('desktop-product-telemetry')
-  expect(entry.disabled).toBe(profile !== 'desktop')
-  if (profile !== 'desktop') {
+  // EU alignment: product telemetry and analytics are off in every profile, the desktop launch included.
+  expect(entry.disabled).toBe(true)
+  if (true) {
     expect(ctx.get('productTelemetry')).toBeUndefined()
     expect(ctx.get('productAnalytics')).toBeUndefined()
     return

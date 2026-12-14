@@ -16,8 +16,9 @@
       name: '@deepseek-ai/dsh-acp'
       inject: [acpAppStartup]
       config:
-        provider: deepseek-official
-        model: deepseek-v4-flash
+        # EU alignment: no built-in vendor default (see dsh-base agent-default-model).
+        provider: !!js process.env.DSH_DEFAULT_MODEL_PROVIDER || 'unconfigured'
+        model: !!js process.env.DSH_DEFAULT_MODEL || 'unconfigured'
 
 - id: hmr
   disabled: true
