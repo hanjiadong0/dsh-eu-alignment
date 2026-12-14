@@ -22,6 +22,7 @@
  * @module dsh-llm-pi-ai/discovery
  */
 
+import { assertAllowedApi } from './api-region-policy.ts'
 import { INVALID_CREDENTIAL_CODE, LlmError, normalizeApiKey } from '@deepseek-ai/dsh-llm'
 import type { LlmDiscoveredModel, LlmModelDiscoveryOperation } from '@deepseek-ai/dsh-llm'
 import { attributionHeaders } from '@deepseek-ai/dsh-llm'
@@ -304,6 +305,8 @@ export async function discoverModels(
       'DISCOVERY_UNSUPPORTED',
     )
   }
+  // EU alignment: model listing never asks a hosted API of a provider based in China.
+  assertAllowedApi(request.provider ?? 'route', request.baseURL)
   const url = listingUrl(request.baseURL, api)
   // A key typed into the form wins: it may replace the stored key that is
   // failing. The stored profile is asked past the catalog and protocol checks,

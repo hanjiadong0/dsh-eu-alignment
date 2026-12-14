@@ -19,6 +19,10 @@ import { memoryAuth } from './auth-double.ts'
 import { assemble } from './assemble.ts'
 import { anthropicTextEvents, closeMockServers, mockServer, textEvents } from './mock-server.ts'
 
+// EU alignment: the DeepSeek catalog route serves its open weights only on a local or EU-hosted endpoint, never on
+// the vendor API, so routes that previously used the catalog default name a local endpoint (never contacted in these tests).
+const LOCAL_DEEPSEEK = 'http://127.0.0.1:9/'
+
 afterEach(async () => {
   vi.useRealTimers()
   vi.unstubAllEnvs()
@@ -502,7 +506,7 @@ describe('provider profile lifecycle', () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(LlmPiAi, {
-      providers: { deepseek: {}, openai: {} },
+      providers: { deepseek: { baseURL: LOCAL_DEEPSEEK }, openai: {} },
     })
 
     await expect(ctx.llm.resolveModelInfo('deepseek', 'deepseek-flash'))
@@ -536,7 +540,7 @@ describe('provider profile lifecycle', () => {
     const supported = new Context()
     await supported.plugin(LlmRuntime)
     await supported.plugin(LlmPiAi, {
-      providers: { deepseek: { reasoning: 'max' } },
+      providers: { deepseek: { reasoning: 'max', baseURL: LOCAL_DEEPSEEK } },
     })
     await expect(supported.llm.resolveModelInfo('deepseek', 'deepseek-flash'))
       .resolves.toMatchObject({ reasoning: { defaultEffort: ReasoningEffortId('max') } })
@@ -549,7 +553,7 @@ describe('provider profile lifecycle', () => {
     const unsupported = new Context()
     await unsupported.plugin(LlmRuntime)
     await unsupported.plugin(LlmPiAi, {
-      providers: { deepseek: { reasoning: 'medium' } },
+      providers: { deepseek: { reasoning: 'medium', baseURL: LOCAL_DEEPSEEK } },
     })
     const described = await unsupported.llm.resolveModelInfo('deepseek', 'deepseek-flash')
     expect(described.reasoning?.defaultEffort).toBeUndefined()
@@ -563,7 +567,7 @@ describe('provider profile lifecycle', () => {
     const disabled = new Context()
     await disabled.plugin(LlmRuntime)
     await disabled.plugin(LlmPiAi, {
-      providers: { deepseek: { reasoning: 'off' } },
+      providers: { deepseek: { reasoning: 'off', baseURL: LOCAL_DEEPSEEK } },
     })
     await expect(disabled.llm.resolveModelInfo('deepseek', 'deepseek-flash'))
       .resolves.toMatchObject({ reasoning: { defaultEffort: ReasoningEffortId('off') } })
@@ -964,7 +968,7 @@ describe('provider profile lifecycle', () => {
   })
 
   it('rejects unsupported or unresolved image input before provider I/O', async () => {
-    const adapter = adapterOf({ openai: {}, deepseek: {} })
+    const adapter = adapterOf({ openai: {}, deepseek: { baseURL: LOCAL_DEEPSEEK } })
     const drain = async (options: Parameters<PiAiAdapter['stream']>[0]): Promise<void> => {
       for await (const _chunk of adapter.stream(options)) { /* drain */ }
     }
@@ -1015,7 +1019,7 @@ describe('abort wiring', () => {
     const message = Object.defineProperty({}, 'content', {
       get() { throw original },
     })
-    const adapter = adapterOf({ deepseek: {} })
+    const adapter = adapterOf({ deepseek: { baseURL: LOCAL_DEEPSEEK } })
     const drain = async (): Promise<void> => {
       for await (const _chunk of adapter.stream({
         provider: 'deepseek',
@@ -1036,7 +1040,7 @@ describe('abort wiring', () => {
         throw original
       },
     })
-    const adapter = adapterOf({ deepseek: {} })
+    const adapter = adapterOf({ deepseek: { baseURL: LOCAL_DEEPSEEK } })
     const drain = async (): Promise<void> => {
       for await (const _chunk of adapter.stream({
         provider: 'deepseek',
@@ -1050,7 +1054,7 @@ describe('abort wiring', () => {
   })
 
   it('resolves catalog endpoints without an override before honoring pre-abort', async () => {
-    const adapter = adapterOf({ deepseek: {} })
+    const adapter = adapterOf({ deepseek: { baseURL: LOCAL_DEEPSEEK } })
     const controller = new AbortController()
     controller.abort('already stopped')
     const chunks = []
@@ -1104,7 +1108,7 @@ it.each([
   new Error('credential storage failed'),
 ])('distinguishes missing credentials from catalog failures: $message', async (error) => {
   const adapter = new PiAiAdapter({
-    profiles: () => resolveProfiles({ deepseek: { apiKeyEnv: 'PI_TEST_KEY' } }),
+    profiles: () => resolveProfiles({ deepseek: { apiKeyEnv: 'PI_TEST_KEY', baseURL: LOCAL_DEEPSEEK } }),
     resolveApiKey: () => Promise.reject(error),
     auth: memoryAuth(),
   })
@@ -1114,7 +1118,7 @@ it.each([
 })
 
 it('resolves the exact pi-ai image budget for screenshot coordinates', () => {
-  const adapter = adapterOf({ deepseek: { apiKeyEnv: 'PI_TEST_KEY', requestImagePixelBudget: 10_000, requestImageMaxBytes: 50_000 } })
+  const adapter = adapterOf({ deepseek: { apiKeyEnv: 'PI_TEST_KEY', baseURL: LOCAL_DEEPSEEK, requestImagePixelBudget: 10_000, requestImageMaxBytes: 50_000 } })
   expect(adapter.imageRequestTarget('deepseek', 'deepseek-flash', { ...IMAGE_REF, width: 1000, height: 1000 }))
     .toEqual({ width: 100, height: 100, maxBytes: 50_000 })
   expect(() => adapter.imageRequestTarget('missing', 'deepseek-flash', IMAGE_REF)).toThrow('does not own provider')

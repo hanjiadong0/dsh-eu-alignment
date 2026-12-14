@@ -19,6 +19,10 @@ import { assemble } from './assemble.ts'
 import { memoryAuth } from './auth-double.ts'
 import { closeMockServers, mockServer, textEvents } from './mock-server.ts'
 
+// EU alignment: the DeepSeek catalog route serves its open weights only on a local or EU-hosted endpoint, never on
+// the vendor API; fixtures that used the catalog default name a local endpoint (never contacted here).
+const LOCAL_DEEPSEEK = 'http://127.0.0.1:9/'
+
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
@@ -723,7 +727,7 @@ describe('per-model reasoning efforts', () => {
     expect(getSupportedThinkingLevels(catalogModel as Model<Api>)).toEqual(['off', 'low', 'high', 'max'])
 
     const model = modelOf({
-      deepseek: { models: [{ id: catalogModel.id, reasoningEfforts: { off: null, high: 'high' } }] },
+      deepseek: { baseURL: LOCAL_DEEPSEEK, models: [{ id: catalogModel.id, reasoningEfforts: { off: null, high: 'high' } }] },
     }, 'deepseek')
 
     expect(getSupportedThinkingLevels(model)).toEqual(['off', 'high'])
@@ -737,7 +741,7 @@ describe('per-model reasoning efforts', () => {
     if (catalogModel === undefined) throw new Error('the installed catalog ships no deepseek model')
     expect(catalogModel.reasoning).toBe(true)
 
-    const model = modelOf({ deepseek: { models: [{ id: catalogModel.id, reasoningEfforts: false }] } }, 'deepseek')
+    const model = modelOf({ deepseek: { baseURL: LOCAL_DEEPSEEK, models: [{ id: catalogModel.id, reasoningEfforts: false }] } }, 'deepseek')
 
     expect(model.reasoning).toBe(false)
     expect(getSupportedThinkingLevels(model)).toEqual(['off'])
@@ -747,7 +751,7 @@ describe('per-model reasoning efforts', () => {
     const [catalogModel] = getBuiltinModels('deepseek')
     if (catalogModel === undefined) throw new Error('the installed catalog ships no deepseek model')
 
-    const model = modelOf({ deepseek: { models: [{ id: catalogModel.id }] } }, 'deepseek')
+    const model = modelOf({ deepseek: { baseURL: LOCAL_DEEPSEEK, models: [{ id: catalogModel.id }] } }, 'deepseek')
 
     expect(model.reasoning).toBe(catalogModel.reasoning)
     expect(model.thinkingLevelMap).toEqual(catalogModel.thinkingLevelMap)
@@ -780,6 +784,7 @@ describe('modelOverrides', () => {
     const target = deepseekModel()
     const resolved = resolveProfiles({
       deepseek: {
+        baseURL: LOCAL_DEEPSEEK,
         modelOverrides: {
           [target.id]: {
             name: 'DeepSeek (proxied)',
@@ -870,7 +875,7 @@ describe('compat switches', () => {
     expect(inherited.requiresReasoningContentOnAssistantMessages).toBe(true)
 
     const models = modelsOf({
-      deepseek: { models: [{ id: catalogModel.id, compat: { thinkingFormat: 'openai' } }] },
+      deepseek: { baseURL: LOCAL_DEEPSEEK, models: [{ id: catalogModel.id, compat: { thinkingFormat: 'openai' } }] },
     }, 'deepseek')
 
     // The one switched field changes; the catalog's other quirks survive,

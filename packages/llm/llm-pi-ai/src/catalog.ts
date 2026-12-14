@@ -13,6 +13,7 @@
  */
 
 import { builtinProviders, getAllBuiltinModels, getBuiltinModels } from '@earendil-works/pi-ai/providers/all'
+import { isBlockedApiUrl } from './api-region-policy.ts'
 import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'
 import type {
   AnthropicMessagesCompat,
@@ -922,6 +923,11 @@ export function resolveRouteModels(
     const baseUrl = request.baseURL ?? base?.baseUrl ?? providerBaseUrl
     if (baseUrl === undefined) {
       invalid(provider, `model "${entry.id}" needs a baseURL; the installed catalog does not describe this route`)
+    }
+    // EU alignment: the model may run anywhere except on a hosted API of a provider based in China.
+    if (isBlockedApiUrl(baseUrl)) {
+      invalid(provider, `model "${entry.id}" would use ${baseUrl}, a hosted API of a provider based in China, which is not`
+        + ' served (EU alignment); run the open-weight model on an EU-hosted or local endpoint instead')
     }
     // Capacities fall back to the route's own defaults, so a model listing that
     // discloses nothing but ids still yields a serviceable route. The fallback
