@@ -3,26 +3,26 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/product-analytics/README.md
 /:
-  en: 385fffb5f6f81222
-  zh: ea1d23fccd3b2b84
+  en: d59b51dfc227cf0f
+  zh: 60530d2785faf541
 /deepseek-ai-dsh-client-product-analytics:
   en: bfcd910889485da9
   zh: 74e27b92b9fafc33
 /deepseek-ai-dsh-client-product-analytics/summary:
-  en: 4b48b9e5de3a0e97
-  zh: cc06154eef4c4f6a
+  en: 1cbcdeeceb943a1f
+  zh: 2be747220715d13d
 /deepseek-ai-dsh-client-product-analytics/table-of-contents:
   en: 2fee9973f19f9401
   zh: 8ab4b55413cb8408
 /deepseek-ai-dsh-client-product-analytics/use-this-package:
-  en: 1968870e603f46ab
-  zh: 7b0ad31d3ee3cc25
+  en: 98aae6ffb0f7b1a3
+  zh: 0dd75afc5ca20626
 /deepseek-ai-dsh-client-product-analytics/use-this-package/navigation-preset-and-new-session-events:
   en: f3671bd903637bf4
   zh: 1f0ad4d68ed8d744
 /deepseek-ai-dsh-client-product-analytics/understand-the-implementation:
-  en: 96b1169d78f4c761
-  zh: 475df4ea6ed1cb06
+  en: 2263cd81657ba593
+  zh: 8e7436140a0a8ab2
 /deepseek-ai-dsh-client-product-analytics/model-experience:
   en: 291751b16b8a37e7
   zh: 3b38008f4364ec41
