@@ -4,6 +4,7 @@
 # folder, replaces the scope in every text file there, installs, builds, checks and packs every public package.
 #
 # Usage: scripts/eu/build-renamed.sh [<@new-scope>] <work-dir> [commit]   (default scope: scripts/eu/scope.env)
+#        EU_PREBUILT_FROM_NPM=1 takes native packages that this host cannot build from upstream prebuilts (see below).
 # Output: <work-dir>/packs/*.tgz and <work-dir>/packs/SHA256SUMS. Exit 1 when a packed manifest still names
 # the old scope.
 set -euo pipefail
@@ -45,6 +46,30 @@ while IFS= read -r dir; do
   (cd "$dir" && corepack pnpm pack --pack-destination "$work/packs" >/dev/null 2>&1) || echo "${dir#$PWD/}" >> "$work/not-packed.txt"
 done < "$work/public-packages.txt"
 echo "build-renamed: not packed on this platform: $(wc -l < "$work/not-packed.txt") (see not-packed.txt)"
+# Opt-in (EU_PREBUILT_FROM_NPM=1): a native package that cannot be built on this host is taken from the upstream
+# package of the same name and version on the npm registry. npm verifies it against the registry's sha512. Only the
+# scope in its text files changes; the binaries stay byte for byte. PREBUILT.txt records the source and the hashes.
+if [ "${EU_PREBUILT_FROM_NPM:-0}" = 1 ] && [ -s "$work/not-packed.txt" ]; then
+  : > "$work/packs/PREBUILT.txt"; still=$(mktemp)
+  while IFS= read -r rel; do
+    name=$(node -p "require('./$rel/package.json').name"); version=$(node -p "require('./$rel/package.json').version")
+    upstream=${name/#$scope/$old}; tmp=$(mktemp -d)
+    if (cd "$tmp" && npm pack "$upstream@$version" --json --ignore-scripts > pack.json 2>/dev/null); then
+      integrity=$(node -p "require('$tmp/pack.json')[0].integrity"); file=$(node -p "require('$tmp/pack.json')[0].filename")
+      mkdir "$tmp/x" && tar -xzf "$tmp/$file" -C "$tmp/x"
+      grep -rlI -e "$old" "$tmp/x/package" | while IFS= read -r f; do sed -i "s#$old#$scope#g" "$f"; done
+      (cd "$tmp/x/package" && npm pack --ignore-scripts --pack-destination "$work/packs" >/dev/null)
+      bins=$(cd "$tmp/x/package" && find . -type f ! -name '*.md' ! -name 'package.json' ! -name 'LICENSE' | sort | xargs sha256sum | sed 's/^/    /')
+      printf '%s@%s from %s@%s (npm integrity %s); binaries built by upstream CI, not rebuilt:\n%s\n' \
+        "$name" "$version" "$upstream" "$version" "$integrity" "$bins" >> "$work/packs/PREBUILT.txt"
+    else
+      echo "$rel" >> "$still"
+    fi
+    rm -rf "$tmp"
+  done < "$work/not-packed.txt"
+  mv "$still" "$work/not-packed.txt"
+  echo "build-renamed: native packages taken from upstream prebuilts: $(grep -c ' from ' "$work/packs/PREBUILT.txt") (see packs/PREBUILT.txt)"
+fi
 cd "$work/packs"
 sha256sum *.tgz > SHA256SUMS
 bad=0
