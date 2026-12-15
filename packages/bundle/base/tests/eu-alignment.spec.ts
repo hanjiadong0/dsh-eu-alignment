@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { EU_UNPUBLISHED_PACKAGES } from '../../../../scripts/eu-unpublished-packages.ts'
+import { REMOVED, TEST_ONLY } from '../../../../scripts/eu/ratchet/closed-packages.ts'
 import * as yaml from 'js-yaml'
 import { entryListSchema } from '@deepseek-ai/cordis-plugin-include'
 
@@ -31,25 +32,7 @@ export const PROTECTED: Record<string, string[]> = {
   ],
 }
 
-/** Packages removed from this distribution's source (EU alignment): row id and package name. */
-export const REMOVED: Record<string, string> = {
-  'web-search-deepseek': '@deepseek-ai/dsh-web-search-deepseek',
-  'web-deepseek-api': '@deepseek-ai/dsh-web-deepseek-api',
-  'ui-settings-web-search': '@deepseek-ai/dsh-client-ui-settings-web-search',
-  'deepseek-account': '@deepseek-ai/dsh-deepseek-account-platform',
-  'account-controller': '@deepseek-ai/dsh-api-account-controller',
-  'ui-settings-account': '@deepseek-ai/dsh-client-ui-settings-account',
-  'ui-settings-session-log': '@deepseek-ai/dsh-client-ui-settings-session-log',
-}
-
-/** DeepSeek service packages kept in the source as test adapters only: private, in no shipped bundle. */
-export const TEST_ONLY: Record<string, string> = {
-  'llm-deepseek': '@deepseek-ai/dsh-llm-deepseek-api-key',
-  'llm-deepseek-account': '@deepseek-ai/dsh-llm-deepseek-account',
-  'deepseek-llm-api-extensions': '@deepseek-ai/dsh-deepseek-llm-api-extensions',
-  'plugin-package-inventory-deepseek': '@deepseek-ai/dsh-plugin-package-inventory-deepseek',
-  'session-log-deepseek': '@deepseek-ai/dsh-session-log-deepseek',
-}
+export { REMOVED, TEST_ONLY }
 
 /** A public package that names DeepSeek only as a model label (the model weights stay allowed on EU routes). */
 const PUBLIC_DEEPSEEK_NAMED = new Set(['@deepseek-ai/dsh-client-ui-deepseek-model-label-1017'])
@@ -103,7 +86,7 @@ describe('EU alignment of the shipped bundles', () => {
       if (manifest.private === true) continue
       expect(/deepseek/.test(name.replace('@deepseek-ai/', '')) && !PUBLIC_DEEPSEEK_NAMED.has(name), `${name}: public DeepSeek service package`).toBe(false)
       for (const section of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
-        for (const dependency of Object.keys((manifest[section] ?? {}) as Record<string, string>)) {
+        for (const dependency of Object.keys(manifest[section] ?? {})) {
           expect(manifests.get(dependency)?.private === true, `${name} ${section} -> private ${dependency}`).toBe(false)
         }
       }

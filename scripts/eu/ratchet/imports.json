@@ -1,0 +1,12 @@
+[
+  {
+    "file": "packages/experimental/translator/src/deepseek.ts",
+    "specifier": "@deepseek-ai/dsh-llm-deepseek-account",
+    "reason": "Type-only import, erased at build. The paid DeepSeek translation route stays in source as a known open limit: it is unreachable in shipped bundles because it needs a loaded DeepSeek adapter, which is private."
+  },
+  {
+    "file": "packages/experimental/translator/src/deepseek.ts",
+    "specifier": "@deepseek-ai/dsh-llm-deepseek-api-key",
+    "reason": "Type-only import, erased at build. The paid DeepSeek translation route stays in source as a known open limit: it is unreachable in shipped bundles because it needs a loaded DeepSeek adapter, which is private."
+  }
+]

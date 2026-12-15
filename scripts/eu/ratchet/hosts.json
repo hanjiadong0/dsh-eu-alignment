@@ -1,0 +1,192 @@
+[
+  {
+    "file": "apps/desktop/scripts/desktop-auto-update-environment.mjs",
+    "host": "download.deepseek.com",
+    "reason": "Desktop release scripts: Desktop is a private application that this fork does not build or pack; its upstream update channel is listed for the threat model."
+  },
+  {
+    "file": "apps/desktop/scripts/desktop-publish-config.ts",
+    "host": "download.deepseek.com",
+    "reason": "Desktop release scripts: Desktop is a private application that this fork does not build or pack; its upstream update channel is listed for the threat model."
+  },
+  {
+    "file": "apps/desktop/scripts/installed-update-cos.ts",
+    "host": "download-test.deepseek.com",
+    "reason": "Desktop release scripts: Desktop is a private application that this fork does not build or pack; its upstream update channel is listed for the threat model."
+  },
+  {
+    "file": "apps/desktop/scripts/installed-update-qualification.ts",
+    "host": "download-test.deepseek.com",
+    "reason": "Desktop release scripts: Desktop is a private application that this fork does not build or pack; its upstream update channel is listed for the threat model."
+  },
+  {
+    "file": "packages/boot/plugin-manager/src/registry.ts",
+    "host": "registry.npmmirror.com",
+    "reason": "Constant that recognizes a mirror the user configured; G2 removed it from every default and fallback."
+  },
+  {
+    "file": "packages/client/ui-plugin-manager/src/client/presentation.ts",
+    "host": "registry.npmmirror.com",
+    "reason": "Label for a registry the user configured; no default (G2)."
+  },
+  {
+    "file": "packages/client/ui-primitives/src/SiteGlyph.tsx",
+    "host": "qq.com",
+    "reason": "Icon lookup by site name for links the user opens; no request is sent."
+  },
+  {
+    "file": "packages/client/ui-primitives/src/SiteGlyph.tsx",
+    "host": "weixin.qq.com",
+    "reason": "Icon lookup by site name for links the user opens; no request is sent."
+  },
+  {
+    "file": "packages/client/ui-settings-models/src/client/locales.ts",
+    "host": "api.deepseek.com",
+    "reason": "Placeholder text of the DeepSeek route editor; the route policy refuses this host (G3)."
+  },
+  {
+    "file": "packages/experimental/client-ui-voice-input/src/client/PreparationCard.tsx",
+    "host": "hf-mirror.com",
+    "reason": "Label for a model source the user configured; G2 removed the mirror from the defaults."
+  },
+  {
+    "file": "packages/llm/llm-deepseek/src/config.ts",
+    "host": "api.deepseek.com",
+    "reason": "Private test adapter (scripts/eu-unpublished-packages.ts): not published and in no shipped bundle."
+  },
+  {
+    "file": "packages/llm/llm-deepseek/src/image-tokens.ts",
+    "host": "api-docs.deepseek.com",
+    "reason": "Private test adapter (scripts/eu-unpublished-packages.ts): not published and in no shipped bundle."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "aliyuncs.com",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "bigmodel.cn",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "dashscope.aliyuncs.com",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "deepseek.com",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "deepseeksvc.com",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "minimax.io",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "minimaxi.com",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "moonshot.ai",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "moonshot.cn",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "xiaomimimo.com",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/api-region-policy.ts",
+    "host": "z.ai",
+    "reason": "The deny list itself: the route policy refuses these hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "api.deepseek.com",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "api.minimax.io",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "api.minimaxi.com",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "api.moonshot.ai",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "api.moonshot.cn",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "api.xiaomimimo.com",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "api.z.ai",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "open.bigmodel.cn",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "token-plan-ams.xiaomimimo.com",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "token-plan-cn.xiaomimimo.com",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "token-plan-sgp.xiaomimimo.com",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "token-plan.ap-southeast-1.maas.aliyuncs.com",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/llm/llm-pi-ai/src/provider-data.generated.ts",
+    "host": "token-plan.cn-beijing.maas.aliyuncs.com",
+    "reason": "Generated model catalog: entries stay listed, the route policy refuses their hosts (G3)."
+  },
+  {
+    "file": "packages/session/session-telemetry-otel/src/index.ts",
+    "host": "https://collector.example.com/v1/logs",
+    "reason": "Documentation example with the reserved example.com domain; the default is loopback (G4b)."
+  },
+  {
+    "file": "packages/test-support/client-runtime/src/assembly/remote-default-responses.ts",
+    "host": "platform.deepseek.com",
+    "reason": "Recorded response fixture of the client test runtime (private test support)."
+  }
+]
