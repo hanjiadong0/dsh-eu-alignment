@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for CUT-RULES.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/eu-alignment/CUT-RULES.md
+/rules-for-a-cut-in-this-fork:
+  en: 1a403b8f70490c12
+  zh: 92f0058c28d2a6e7
+/rules-for-a-cut-in-this-fork/1-red-first:
+  en: eaeca19d2f392a04
+  zh: af58ec62689e4f90
+/rules-for-a-cut-in-this-fork/2-never-weaken-a-test:
+  en: 17ee8be1f2cfce68
+  zh: b7046ee48b2ac25e
+/rules-for-a-cut-in-this-fork/3-linux-is-the-evidence:
+  en: 72a58eaff0055a66
+  zh: 80bdfe54d8a680f5
+/rules-for-a-cut-in-this-fork/4-ratchets:
+  en: 357679dd7014229a
+  zh: e4d41fd8ed15f580
+/rules-for-a-cut-in-this-fork/5-same-rule-in-every-layer:
+  en: 278b18edc520c9a5
+  zh: d727ffe45e95e643
+/rules-for-a-cut-in-this-fork/6-threat-model-simulation:
+  en: 79d34f1164dca821
+  zh: 570f5c9831baddcc
+/rules-for-a-cut-in-this-fork/7-pushes:
+  en: d710122394930ccd
+  zh: 4c60f7bf3e062503

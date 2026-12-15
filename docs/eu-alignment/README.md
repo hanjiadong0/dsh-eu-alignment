@@ -23,7 +23,7 @@ The fork keeps the plugin architecture of the harness. It removes every data pat
 
 A second goal is a high safety standard for use in Europe. A safety guard must not depend on a setting that a later layer can switch off. Each guard therefore has a test that fails when the guard is removed.
 
-Each cut is one commit with a test, and the commit message gives the reason. An egress test boots each shipped profile against a local mock model and fails on any connection that is not loopback.
+Each cut is one commit with a test, and the commit message gives the reason. The rules for a cut, and the ratchets that enforce them, are in [CUT-RULES.md](CUT-RULES.md). An egress test boots each shipped profile against a local mock model and fails on any connection that is not loopback.
 
 ## Base
 
