@@ -74,7 +74,7 @@ cd "$work/packs"
 sha256sum *.tgz > SHA256SUMS
 bad=0
 for t in *.tgz; do
-  names=$(tar -xOzf "$t" package/package.json | grep -oE "\"$old/[a-z0-9._-]+\"" | tr -d \" | sort -u)
+  names=$(tar -xOzf "$t" package/package.json | { grep -oE "\"$old/[a-z0-9._-]+\"" || true; } | tr -d \" | sort -u)
   for n in $names; do
     if printf "%s\n" $external | grep -qx "$n"; then echo "build-renamed: $t depends on registry package $n (old scope)"; else echo "build-renamed: $t still names $n" >&2; bad=1; fi
   done
