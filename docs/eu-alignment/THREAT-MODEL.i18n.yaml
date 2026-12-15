@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for THREAT-MODEL.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/eu-alignment/THREAT-MODEL.md
+/threat-model-review-of-the-fork:
+  en: b77afb0e47664e13
+  zh: 9da268b1d4bcbef4
+/threat-model-review-of-the-fork/fixed-after-the-review:
+  en: 4ad7dd6fccfe3b24
+  zh: f5a177f5f2899dcd
+/threat-model-review-of-the-fork/upstream-design-not-changed-by-this-fork:
+  en: e84c43a02bb966ad
+  zh: debc8f8e963437ff
+/threat-model-review-of-the-fork/lower-findings-to-check-later:
+  en: 850b7042f1fe41d4
+  zh: 99a22573ba74a30c

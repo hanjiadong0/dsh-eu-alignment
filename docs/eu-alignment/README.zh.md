@@ -18,12 +18,12 @@
 | DeepSeek 适配器 | DeepSeek 模型适配器作为私有测试包保留在工作区中。它们不发布，也没有公开包依赖它们。 |
 | 搜索 | DeepSeek 网页搜索及其设置页面已删除。 |
 | Office | 预构建的 LibreOffice kit 是可选的 peer 依赖。没有它时，Office 转换报告 `unavailable`，Office 技能仍会加载。 |
-| 软件源 | npm 包只来自 registry.npmjs.org；模型下载不使用中国镜像。 |
+| 软件源 | npm 包来自用户包管理器配置所指定的源（默认为 registry.npmjs.org）；没有内置的备用镜像。模型下载不使用中国镜像。 |
 | 包 | 这些包可以在另一个 npm scope 下构建，因此不会安装 harness 的任何 `@deepseek-ai/*` 包。 |
 
 第二个目标是在欧洲使用时达到高安全标准。安全防护不得依赖于后续层可以关闭的设置。因此每项防护都有一个测试，在防护被移除时失败。
 
-每项删减是一个带测试的提交，提交信息说明原因。删减规则以及执行这些规则的棘轮见 [CUT-RULES.zh.md](CUT-RULES.zh.md)。出站测试让每个发布的 profile 连接本地模拟模型启动，任何非回环连接都会使测试失败。
+每项删减是一个带测试的提交，提交信息说明原因。删减规则以及执行这些规则的棘轮见 [CUT-RULES.zh.md](CUT-RULES.zh.md)。威胁模型审查及其未解决的发现见 [THREAT-MODEL.zh.md](THREAT-MODEL.zh.md)。出站测试让每个发布的 profile 连接本地模拟模型启动，任何非回环连接都会使测试失败。
 
 ## 基线
 

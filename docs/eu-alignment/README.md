@@ -18,12 +18,12 @@ The fork keeps the plugin architecture of the harness. It removes every data pat
 | DeepSeek adapters | The DeepSeek model adapters stay in the workspace as private test packages. They are not published, and no public package depends on them. |
 | Search | DeepSeek web search and its settings page are removed. |
 | Office | The prebuilt LibreOffice kit is an optional peer. Without it, Office conversion reports `unavailable` and the Office skills still load. |
-| Registries | npm packages come from registry.npmjs.org only; model downloads use no China mirror. |
+| Registries | npm packages come from the registry that the user's package-manager configuration names (registry.npmjs.org by default); there is no built-in fallback mirror. Model downloads use no China mirror. |
 | Packages | The packages can be built under another npm scope, so no `@deepseek-ai/*` package of the harness is installed. |
 
 A second goal is a high safety standard for use in Europe. A safety guard must not depend on a setting that a later layer can switch off. Each guard therefore has a test that fails when the guard is removed.
 
-Each cut is one commit with a test, and the commit message gives the reason. The rules for a cut, and the ratchets that enforce them, are in [CUT-RULES.md](CUT-RULES.md). An egress test boots each shipped profile against a local mock model and fails on any connection that is not loopback.
+Each cut is one commit with a test, and the commit message gives the reason. The rules for a cut, and the ratchets that enforce them, are in [CUT-RULES.md](CUT-RULES.md). The threat-model review and its open findings are in [THREAT-MODEL.md](THREAT-MODEL.md). An egress test boots each shipped profile against a local mock model and fails on any connection that is not loopback.
 
 ## Base
 
