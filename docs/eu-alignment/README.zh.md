@@ -74,7 +74,7 @@ scripts/eu/build-renamed.sh "" /tmp/eu-build
 
 `scripts/eu/build-renamed.sh [<@scope>] <work-dir> [commit]` 在另一个 npm scope 下构建一个提交。源码树保留上游 scope，因此上游同步保持简单。该脚本把提交复制到工作目录，替换每个文本文件中的 scope，用冻结的锁文件安装、构建，并为每个公开包打包，同时生成 `SHA256SUMS` 文件。
 
-提交 `07e7cb8bac` 上的结果（scope `@eu-harness`，仅作测试名称）：
+G7 之后分支上的结果（scope `@eu-harness`，仅作测试名称）：
 
 | 检查 | 结果 |
 |---|---|

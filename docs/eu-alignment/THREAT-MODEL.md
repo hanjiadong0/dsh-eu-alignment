@@ -2,13 +2,13 @@
 
 English | [中文](THREAT-MODEL.zh.md)
 
-This page records the read-only threat-model review of rule 6 in [CUT-RULES.md](CUT-RULES.md). A second model family reviewed commit `faec4fc55f` statically, in a separate copy, with four areas: data that leaves the machine, credentials, remote code or update channels, and tool confinement. A maintainer then checked each finding against the code and the upstream tag on Linux.
+This page records the read-only threat-model review of rule 6 in [CUT-RULES.md](CUT-RULES.md). A second model family reviewed the branch statically, at the commit that added CUT-RULES.md, in a separate copy, with four areas: data that leaves the machine, credentials, remote code or update channels, and tool confinement. A maintainer then checked each finding against the code and the upstream tag on Linux.
 
 ## Fixed after the review
 
 | Finding | Fix |
 |---|---|
-| Five shipped bundle READMEs still described the removed vendor defaults (model route, account row, session upload). | Commit `8b1b1e5b04` (G5d) rewrites them and adds a test that fails on that text. |
+| Five shipped bundle READMEs still described the removed vendor defaults (model route, account row, session upload). | Change G5d rewrites them and adds a test that fails on that text. |
 | The EU README said that npm packages come from registry.npmjs.org only. The plugin manager uses the registry that the user's package-manager configuration names. | The README now states this. There is still no built-in fallback mirror. |
 
 ## Upstream design, not changed by this fork

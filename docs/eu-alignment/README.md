@@ -74,7 +74,7 @@ Result on this branch: 319 public packages: ACTIVE 105, PENDING 148, LIBRARY 56,
 
 `scripts/eu/build-renamed.sh [<@scope>] <work-dir> [commit]` builds one commit under another npm scope. The source tree keeps the upstream scope, so upstream syncs stay simple. The script copies the commit to a work folder, replaces the scope in every text file, installs with the frozen lockfile, builds, and packs each public package with a `SHA256SUMS` file.
 
-Result on commit `07e7cb8bac` (scope `@eu-harness`, used as a test name only):
+Result on the branch after G7 (scope `@eu-harness`, used as a test name only):
 
 | Check | Result |
 |---|---|

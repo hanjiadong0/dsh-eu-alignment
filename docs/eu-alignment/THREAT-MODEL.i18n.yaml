@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/eu-alignment/THREAT-MODEL.md
 /threat-model-review-of-the-fork:
-  en: b77afb0e47664e13
-  zh: 9da268b1d4bcbef4
+  en: a3fedfdec39f51fa
+  zh: defbcead25f1adad
 /threat-model-review-of-the-fork/fixed-after-the-review:
-  en: 4ad7dd6fccfe3b24
-  zh: f5a177f5f2899dcd
+  en: 9ef80e70039ca4ed
+  zh: 2a0cf8f9f1186d0f
 /threat-model-review-of-the-fork/upstream-design-not-changed-by-this-fork:
   en: e84c43a02bb966ad
   zh: debc8f8e963437ff
