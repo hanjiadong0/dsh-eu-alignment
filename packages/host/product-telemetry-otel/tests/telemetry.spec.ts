@@ -52,6 +52,12 @@ async function collector(statuses = [200]) {
   return { captures, endpoint: `http://127.0.0.1:${address.port}/v1/logs` }
 }
 
+it('EU alignment: the default endpoint is a loopback collector, never a vendor host', () => {
+  const resolved = Config({ serviceName: 'synthetic-test', serviceVersion: '1' })
+  expect(new URL(resolved.endpoint).hostname).toBe('127.0.0.1')
+  expect(resolved.endpoint).toBe('http://127.0.0.1:4318/v1/logs')
+})
+
 function config(endpoint: string, overrides: Partial<Config> = {}): Config {
   return Config({ endpoint, serviceName: 'synthetic-test', serviceVersion: '1', scheduledDelayMillis: 60_000, ...overrides })
 }
